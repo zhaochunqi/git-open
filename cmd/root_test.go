@@ -28,42 +28,16 @@ func Test_rootCmd(t *testing.T) {
 		return nil
 	}
 
-	tests := []struct {
-		name       string
-		args       []string
-		wantOutput string
-	}{
-		{
-			name:       "with plain flag",
-			args:       []string{"--plain"},
-			wantOutput: "Web URL: https://github.com/zhaochunqi/git-open\n",
-		},
+	cmd := &cobra.Command{}
+	buf := new(bytes.Buffer)
+	cmd.SetOut(buf)
+
+	if err := rootCmd.RunE(cmd, nil); err != nil {
+		t.Fatalf("rootCmd.RunE() error = %v", err)
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// Create a new command for testing
-			cmd := &cobra.Command{}
-			buf := new(bytes.Buffer)
-			cmd.SetOut(buf)
-
-			// Set flags
-			cmd.Flags().Bool("plain", false, "")
-			if err := cmd.Flags().Set("plain", "true"); err != nil {
-				t.Fatal(err)
-			}
-
-			// Run the root command function
-			runE := rootCmd.RunE
-			if err := runE(cmd, tt.args); err != nil {
-				t.Errorf("rootCmd.RunE() error = %v", err)
-				return
-			}
-
-			if got := buf.String(); got != tt.wantOutput {
-				t.Errorf("root command output = %q, want %q", got, tt.wantOutput)
-			}
-		})
+	if got := buf.String(); got != "" {
+		t.Errorf("root command wrote to stdout = %q, want empty", got)
 	}
 }
 

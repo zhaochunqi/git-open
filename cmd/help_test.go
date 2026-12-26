@@ -142,6 +142,7 @@ func Test_rootHelpLayout(t *testing.T) {
 		"AUTHORS:\n   ZHAO CHUNQI <zcq.qiqi@gmail.com>\n",
 		"   help, h",
 		"   repo        Print the repository name",
+		"   url         Print the web URL",
 		"   version     Show program version information",
 	}
 	for _, want := range wants {
@@ -154,7 +155,7 @@ func Test_rootHelpLayout(t *testing.T) {
 	if strings.Contains(stdout, "-h, --help") || strings.Contains(stdout, "-v, --version") {
 		t.Errorf("flags must be rendered long-name first:\n%s", stdout)
 	}
-	for _, want := range []string{"--help, -h", "--version, -v", "--chdir, -C", "--plain, -p"} {
+	for _, want := range []string{"--help, -h", "--version, -v", "--chdir, -C"} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("help output missing flag %q:\n%s", want, stdout)
 		}
@@ -263,6 +264,11 @@ func Test_usageText(t *testing.T) {
 			name: "leaf subcommand",
 			cmd:  repoCmd,
 			want: "git-open repo [command options] [arguments...]",
+		},
+		{
+			name: "leaf url subcommand",
+			cmd:  urlCmd,
+			want: "git-open url [command options] [arguments...]",
 		},
 		{
 			name: "nested command",

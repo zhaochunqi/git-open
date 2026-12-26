@@ -23,7 +23,6 @@ func Test_rootCmd_InvalidRemoteURLFormat(t *testing.T) {
 
 	cmd := &cobra.Command{}
 	cmd.SetOut(new(bytes.Buffer))
-	cmd.Flags().Bool("plain", false, "")
 	cmd.Flags().Bool("version", false, "")
 
 	err := rootCmd.RunE(cmd, []string{})

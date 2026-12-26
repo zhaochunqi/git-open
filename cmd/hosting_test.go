@@ -499,7 +499,6 @@ func runRootForRepo(t *testing.T, remoteURL, branch string) string {
 
 	cmd := &cobra.Command{}
 	cmd.SetOut(new(bytes.Buffer))
-	cmd.Flags().Bool("plain", false, "")
 
 	if err := rootCmd.RunE(cmd, nil); err != nil {
 		t.Fatalf("rootCmd.RunE() error = %v", err)

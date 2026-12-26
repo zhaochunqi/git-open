@@ -19,7 +19,7 @@ var rootCmd = &cobra.Command{
 	Short: "Open the current Git repository in your browser",
 	Long: `This application retrieves the remote URL of the Git repository in the current working
 directory, converts it to a web URL, and opens it in your default browser.
-Pass --plain (-p) to print the URL instead of opening it.`,
+Use the "url" subcommand to print the web URL instead of opening it.`,
 	// Runtime failures (e.g. no remote configured) should print one error
 	// line, not the full usage; main.go owns printing the error message.
 	SilenceUsage:  true,
@@ -46,24 +46,9 @@ Pass --plain (-p) to print the URL instead of opening it.`,
 			printVersionInfo(cmd.OutOrStdout())
 			return nil
 		}
-		// Get the repository, its remote URL, and the converted web URL
-		repo, remoteURL, webURL, err := resolveWebURL()
+		webURL, err := resolveURL()
 		if err != nil {
 			return err
-		}
-
-		branchName, err := getBranchName(repo)
-		if err == nil && shouldAppendBranch(branchName) {
-			// For now, we only append branch name if it's not 'main' or 'master'.
-			// This can be improved later to fetch default branch from remote or allow configuration.
-			webURL = buildBranchURL(webURL, branchName, remoteURL)
-		}
-
-		// Open the web URL in the browser if the -o flag is provided
-		plain, _ := cmd.Flags().GetBool("plain")
-		if plain {
-			fmt.Fprintf(cmd.OutOrStdout(), "Web URL: %s\n", webURL)
-			return nil
 		}
 
 		err = openURLInBrowserFunc(webURL)
@@ -102,7 +87,6 @@ func init() {
 
 	// Cobra also supports local flags, which will only run
 	// when this action is called directly.
-	rootCmd.Flags().BoolP("plain", "p", false, "Just print the web url without opening.")
 	rootCmd.Flags().BoolP("version", "v", false, "Show version information")
 
 	// Usage output is silenced on errors, so flag mistakes (e.g. an unknown
@@ -194,6 +178,24 @@ func xdgConfigHome() string {
 		return filepath.Join(home, ".config")
 	}
 	return ""
+}
+
+// resolveURL returns the web URL of the current repository, including the
+// branch path when the current branch is not the default main/master branch.
+func resolveURL() (string, error) {
+	repo, remoteURL, webURL, err := resolveWebURL()
+	if err != nil {
+		return "", err
+	}
+
+	branchName, err := getBranchName(repo)
+	if err == nil && shouldAppendBranch(branchName) {
+		// For now, we only append branch name if it's not 'main' or 'master'.
+		// This can be improved later to fetch default branch from remote or allow configuration.
+		webURL = buildBranchURL(webURL, branchName, remoteURL)
+	}
+
+	return webURL, nil
 }
 
 func shouldAppendBranch(branchName string) bool {

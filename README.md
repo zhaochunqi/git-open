@@ -257,9 +257,11 @@ To run as if started in a different directory (e.g. from a script that isn't ins
 
 The `-C` flag mirrors `git -C`: it may be given multiple times, and a non-absolute path is relative to the previous one.
 
-To print the URL instead of opening a browser:
+To print the web URL instead of opening a browser (bare URL, one per line, branch-aware):
 
-`git-open --plain` (or `-p`)
+`git-open url`
+
+For example, `git-open url` prints `https://github.com/zhaochunqi/git-open/tree/feature-branch` on a feature branch, and the repository root URL on `main` / `master`.
 
 ## WSL (Windows Subsystem for Linux)
 
